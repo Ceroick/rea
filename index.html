@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Banco de preguntas – solo respuestas correctas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background:#f5f5f5;
+      color:#222;
+    }
+
+    header {
+      background:#243447;
+      color:#fff;
+      padding:1rem 1.5rem;
+    }
+
+    header h1 {
+      margin:0;
+      font-size:1.4rem;
+    }
+
+    main {
+      padding:1.5rem;
+      max-width:1100px;
+      margin:0 auto;
+    }
+
+    .semestre {
+      margin-bottom:2.5rem;
+      padding:1rem 1.25rem;
+      background:#ffffff;
+      border-radius:8px;
+      box-shadow:0 2px 5px rgba(0,0,0,0.08);
+    }
+
+    .semestre h2 {
+      margin-top:0;
+      border-bottom:1px solid #ddd;
+      padding-bottom:0.5rem;
+      font-size:1.3rem;
+    }
+
+    .tema {
+      margin-top:1.5rem;
+      padding-top:0.5rem;
+      border-top:1px dashed #ccc;
+    }
+
+    .tema h3 {
+      margin:0 0 0.75rem 0;
+      font-size:1.1rem;
+      color:#1a4b82;
+    }
+
+    .pregunta {
+      margin-bottom:1rem;
+      padding:0.75rem 0.9rem;
+      border-radius:6px;
+      background:#f8f8f8;
+      border:1px solid #e0e0e0;
+    }
+
+    .pregunta-texto {
+      margin:0 0 0.4rem 0;
+      font-weight:500;
+    }
+
+    .respuesta-correcta {
+      margin:0;
+      font-size:0.95rem;
+    }
+
+    .respuesta-correcta strong {
+      color:#0b7a3b;
+    }
+
+    .nota {
+      font-size:0.8rem;
+      color:#555;
+      margin-top:0.5rem;
+    }
+
+    @media (max-width: 600px) {
+      main {
+        padding:1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Banco de preguntas – Respuesta correcta por tema</h1>
+  </header>
+
+  <main>
+    <p class="nota">
+      Esta página muestra todas las preguntas cargadas desde <code>preguntas_sem3.js</code> y
+      <code>preguntas_sem4.js</code>, organizadas por semestre y por tema. Solo se visualiza el texto de la
+      respuesta correcta.
+    </p>
+
+    <div id="contenedor-preguntas"></div>
+  </main>
+
+  <!-- Tus archivos con los JSON deben estar en la misma carpeta -->
+  <script src="preguntas_sem3.js"></script>
+  <script src="preguntas_sem4.js"></script>
+
+  <script>
+    function crearSeccionesDesdeBanco(contenedor, tituloSemestre, objetoPreguntas) {
+      if (!objetoPreguntas || typeof objetoPreguntas !== "object") return;
+
+      const bloqueSemestre = document.createElement("section");
+      bloqueSemestre.className = "semestre";
+
+      const h2 = document.createElement("h2");
+      h2.textContent = tituloSemestre;
+      bloqueSemestre.appendChild(h2);
+
+      const temas = Object.keys(objetoPreguntas);
+
+      temas.forEach((nombreTema) => {
+        const arregloPreguntas = objetoPreguntas[nombreTema];
+        if (!Array.isArray(arregloPreguntas) || arregloPreguntas.length === 0) return;
+
+        const seccionTema = document.createElement("div");
+        seccionTema.className = "tema";
+
+        const h3 = document.createElement("h3");
+        h3.textContent = "Tema: " + nombreTema;
+        seccionTema.appendChild(h3);
+
+        arregloPreguntas.forEach((pregunta, indice) => {
+          const divPregunta = document.createElement("div");
+          divPregunta.className = "pregunta";
+
+          const pTexto = document.createElement("p");
+          pTexto.className = "pregunta-texto";
+          const numero = indice + 1;
+          pTexto.textContent = numero + ". " + (pregunta.texto || "[Sin texto]");
+          divPregunta.appendChild(pTexto);
+
+          // Obtener la respuesta correcta
+          let textoRespuesta = "";
+          try {
+            const letra = pregunta.correcta;
+            if (pregunta.opciones && letra && pregunta.opciones[letra] !== undefined) {
+              textoRespuesta = pregunta.opciones[letra];
+            } else {
+              textoRespuesta = "[No se encontró la opción correcta en 'opciones']";
+            }
+          } catch (e) {
+            textoRespuesta = "[Error al leer la respuesta correcta]";
+          }
+
+          const pRespuesta = document.createElement("p");
+          pRespuesta.className = "respuesta-correcta";
+          pRespuesta.innerHTML = "<strong>Respuesta correcta:</strong> " + textoRespuesta;
+
+          divPregunta.appendChild(pRespuesta);
+          seccionTema.appendChild(divPregunta);
+        });
+
+        bloqueSemestre.appendChild(seccionTema);
+      });
+
+      contenedor.appendChild(bloqueSemestre);
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      const contenedor = document.getElementById("contenedor-preguntas");
+
+      crearSeccionesDesdeBanco(contenedor, "Semestre 3", window.PREGUNTAS_SEM3);
+      crearSeccionesDesdeBanco(contenedor, "Semestre 4", window.PREGUNTAS_SEM4);
+    });
+  </script>
+</body>
+</html>
